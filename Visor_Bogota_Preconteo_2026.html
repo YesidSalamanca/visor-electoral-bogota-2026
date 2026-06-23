@@ -121,9 +121,11 @@ html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Seg
 .modal-foot b{color:var(--txt)} .modal-foot a{color:var(--accent);text-decoration:none;font-weight:600}
 .modal .ok{all:unset;cursor:pointer;display:block;text-align:center;margin-top:16px;background:var(--accent);color:#08111f;
   font-weight:700;border-radius:9px;padding:11px;font-size:14px}
-/* mobile floating layers button */
-.mobbtn{position:absolute;left:10px;bottom:12px;z-index:1200;display:none;align-items:center;gap:6px;background:var(--accent);
-  color:#08111f;border:none;border-radius:22px;padding:10px 15px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+/* mobile bottom bar + sheet */
+.mobbar{position:absolute;left:0;right:0;bottom:0;z-index:1190;display:none;align-items:center;justify-content:center;gap:9px;
+  height:54px;background:var(--accent);color:#08111f;border:none;font-size:14.5px;font-weight:800;letter-spacing:.2px;cursor:pointer;
+  box-shadow:0 -4px 18px rgba(0,0,0,.5)}
+.mobbar:active{filter:brightness(.92)}
 .mobgrab{display:none}
 /* ---------- MOBILE ---------- */
 @media(max-width:760px){
@@ -138,9 +140,12 @@ html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Seg
   .kpi .sub{display:none}
   .controls{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;border-radius:15px 15px 0 0;
     max-height:62vh;transform:translateY(112%);box-shadow:0 -8px 30px rgba(0,0,0,.55);padding-bottom:18px}
-  .controls.open{transform:none}
-  .mobgrab{display:block;width:38px;height:4px;border-radius:3px;background:var(--border);margin:0 auto 10px}
-  .mobbtn{display:inline-flex}
+  #app.controlsOpen .controls{transform:none}
+  #app.controlsOpen .mobbar{display:none}
+  .mobgrab{display:flex;flex-direction:column;align-items:center;gap:6px;width:auto;height:auto;margin:0;padding:2px 0 12px;
+    color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer}
+  .mobgrab::before{content:"";width:42px;height:4px;border-radius:3px;background:var(--border)}
+  .mobbar{display:flex}
   #side{width:100vw;max-width:100vw}
   .credit{display:none}
   .leaflet-control-zoom{margin-bottom:64px !important}
@@ -152,7 +157,7 @@ html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Seg
   <div id="mapwrap">
     <div id="map"></div>
     <div class="loader" id="loader"><div class="spin"></div><div id="loadtxt">Cargando mapa de Bogotá…</div></div>
-    <button class="mobbtn" id="mobLayers">&#9776; Capas y filtros</button>
+    <button class="mobbar" id="mobLayers">&#9776;&nbsp; Elegir qué ver &nbsp;&middot;&nbsp; Capas y filtros</button>
     <div class="topbar">
       <div class="title pointer">Bogotá · Preconteo 2ª Vuelta 2026
         <small>Localidades, UPZ y puestos de votación</small></div>
@@ -164,7 +169,7 @@ html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Seg
       </div>
     </div>
     <div class="controls pointer" id="controls">
-      <div class="mobgrab"></div>
+      <div class="mobgrab" id="mobGrab">&#9662; Ocultar panel</div>
       <h4>Nivel territorial</h4>
       <div class="seg" id="levelSeg">
         <button data-l="loc" class="on">Localidades</button>
@@ -416,7 +421,9 @@ infoBtn.addEventListener('click',()=>infoModal.classList.add('show'));
 infoClose.addEventListener('click',()=>infoModal.classList.remove('show'));
 infoOk.addEventListener('click',()=>infoModal.classList.remove('show'));
 infoModal.addEventListener('click',e=>{if(e.target===infoModal)infoModal.classList.remove('show');});
-mobLayers.addEventListener('click',()=>controls.classList.toggle('open'));
+mobLayers.addEventListener('click',()=>app.classList.add('controlsOpen'));
+mobGrab.addEventListener('click',()=>app.classList.remove('controlsOpen'));
+if(window.matchMedia('(max-width:760px)').matches){ app.classList.add('controlsOpen'); }
 try{ if(!localStorage.getItem('bog_info_v1')){ infoModal.classList.add('show'); localStorage.setItem('bog_info_v1','1'); } }catch(e){ infoModal.classList.add('show'); }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sideClose.click();});
 map.on('zoomend',()=>renderLabels());
